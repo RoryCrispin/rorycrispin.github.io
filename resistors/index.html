@@ -1,0 +1,2898 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OhmKey — Resistor Color Code Calculator</title>
+  <style>
+    :root {
+      --background: 0 0% 100%;
+      --foreground: 240 10% 3.9%;
+      --card: 0 0% 100%;
+      --card-foreground: 240 10% 3.9%;
+      --popover: 0 0% 100%;
+      --popover-foreground: 240 10% 3.9%;
+      --primary: 240 5.9% 10%;
+      --primary-foreground: 0 0% 98%;
+      --secondary: 240 4.8% 95.9%;
+      --secondary-foreground: 240 5.9% 10%;
+      --muted: 240 4.8% 95.9%;
+      --muted-foreground: 240 3.8% 46.1%;
+      --accent: 240 4.8% 95.9%;
+      --accent-foreground: 240 5.9% 10%;
+      --destructive: 0 84.2% 60.2%;
+      --destructive-foreground: 0 0% 98%;
+      --border: 240 5.9% 90%;
+      --input: 240 5.9% 90%;
+      --ring: 240 5.9% 10%;
+      --radius: 0.625rem;
+      --success: 142 71% 45%;
+      --warning: 38 92% 50%;
+      --surface-subtle: 240 4.8% 97.5%;
+    }
+
+    html.dark {
+      --background: 240 10% 3.9%;
+      --foreground: 0 0% 98%;
+      --card: 240 10% 5.2%;
+      --card-foreground: 0 0% 98%;
+      --popover: 240 10% 5.5%;
+      --popover-foreground: 0 0% 98%;
+      --primary: 0 0% 98%;
+      --primary-foreground: 240 5.9% 10%;
+      --secondary: 240 3.7% 13.5%;
+      --secondary-foreground: 0 0% 98%;
+      --muted: 240 3.7% 12.5%;
+      --muted-foreground: 240 5% 64.9%;
+      --accent: 240 3.7% 15.9%;
+      --accent-foreground: 0 0% 98%;
+      --destructive: 0 62.8% 55.6%;
+      --destructive-foreground: 0 0% 98%;
+      --border: 240 3.7% 15.9%;
+      --input: 240 3.7% 15.9%;
+      --ring: 240 4.9% 83.9%;
+      --success: 142 70% 45%;
+      --warning: 38 92% 50%;
+      --surface-subtle: 240 6% 6.5%;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background-color: hsl(var(--background));
+      color: hsl(var(--foreground));
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Geist", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .mono {
+      font-family: "Geist Mono", "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Full-screen shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      height: 52px;
+      min-height: 52px;
+      border-bottom: 1px solid hsl(var(--border));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      background: hsl(var(--background));
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-sep {
+      color: hsl(var(--border));
+      font-size: 16px;
+      user-select: none;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: hsl(var(--muted-foreground));
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Shadcn Buttons & Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      border-radius: calc(var(--radius) - 2px);
+      font-size: 12px;
+      font-weight: 500;
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.08s ease;
+      background: transparent;
+      color: hsl(var(--foreground));
+      user-select: none;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid hsl(var(--ring));
+      outline-offset: 2px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+    }
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-outline {
+      border-color: hsl(var(--border));
+      background: hsl(var(--background));
+    }
+    .btn-outline:hover {
+      background: hsl(var(--accent));
+      color: hsl(var(--accent-foreground));
+    }
+
+    .btn-secondary {
+      background: hsl(var(--secondary));
+      color: hsl(var(--secondary-foreground));
+    }
+    .btn-secondary:hover {
+      background: hsl(var(--accent));
+    }
+
+    .btn-ghost {
+      color: hsl(var(--muted-foreground));
+    }
+    .btn-ghost:hover {
+      background: hsl(var(--accent));
+      color: hsl(var(--accent-foreground));
+    }
+
+    .btn-icon {
+      width: 32px;
+      padding: 0;
+    }
+
+    .btn-xs {
+      height: 26px;
+      padding: 0 8px;
+      font-size: 11px;
+      border-radius: 6px;
+    }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 20px;
+      min-width: 20px;
+      padding: 0 5px;
+      font-size: 10.5px;
+      font-weight: 500;
+      border-radius: 4px;
+      border: 1px solid hsl(var(--border));
+      background: hsl(var(--muted));
+      color: hsl(var(--muted-foreground));
+      font-family: "Geist Mono", "SF Mono", Menlo, monospace;
+      line-height: 1;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 9999px;
+      border: 1px solid hsl(var(--border));
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: hsl(var(--foreground));
+      background: hsl(var(--secondary));
+    }
+
+    .badge-outline {
+      background: transparent;
+      color: hsl(var(--muted-foreground));
+    }
+
+    .badge-success {
+      border-color: hsl(var(--success) / 0.35);
+      background: hsl(var(--success) / 0.12);
+      color: hsl(var(--success));
+    }
+
+    .badge-warning {
+      border-color: hsl(var(--warning) / 0.35);
+      background: hsl(var(--warning) / 0.12);
+      color: hsl(var(--warning));
+    }
+
+    /* Main Grid */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Center Stage */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 28px 18px;
+      min-height: 0;
+      overflow-y: auto;
+      gap: 16px;
+    }
+
+    /* Command Input Box */
+    .command-wrap {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .command-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: hsl(var(--card));
+      border: 1px solid hsl(var(--input));
+      border-radius: var(--radius);
+      height: 54px;
+      padding: 0 10px 0 16px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .command-box:focus-within {
+      border-color: hsl(var(--ring));
+      box-shadow: 0 0 0 2px hsl(var(--ring) / 0.18);
+    }
+
+    .command-box.shake {
+      animation: shake 0.28s cubic-bezier(.36,.07,.19,.97) both;
+      border-color: hsl(var(--destructive));
+    }
+
+    @keyframes shake {
+      10%, 90% { transform: translateX(-2px); }
+      20%, 80% { transform: translateX(4px); }
+      30%, 50%, 70% { transform: translateX(-5px); }
+      40%, 60% { transform: translateX(5px); }
+    }
+
+    .prompt-glyph {
+      color: hsl(var(--muted-foreground));
+      margin-right: 12px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .command-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: hsl(var(--foreground));
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      min-width: 0;
+      padding-right: 10px;
+    }
+
+    .command-input::placeholder {
+      color: hsl(var(--muted-foreground) / 0.65);
+      font-weight: 400;
+      letter-spacing: 0;
+      font-size: 14px;
+    }
+
+    .command-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Token Stream Row */
+    .token-bar {
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .token-list {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .token-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid hsl(var(--border));
+      background: hsl(var(--card));
+      color: hsl(var(--foreground));
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .token-chip:hover {
+      border-color: hsl(var(--ring) / 0.5);
+      background: hsl(var(--accent));
+    }
+
+    .token-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+    }
+
+    .token-code {
+      color: hsl(var(--muted-foreground));
+      font-size: 11px;
+    }
+
+    .token-role {
+      color: hsl(var(--muted-foreground));
+      font-size: 11px;
+    }
+
+    .token-pending {
+      border-style: dashed;
+      color: hsl(var(--muted-foreground));
+      cursor: default;
+    }
+
+    .token-error {
+      border-color: hsl(var(--destructive) / 0.5);
+      background: hsl(var(--destructive) / 0.08);
+      color: hsl(var(--destructive));
+      cursor: default;
+    }
+
+    .alt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px dashed hsl(var(--border));
+      background: transparent;
+      color: hsl(var(--muted-foreground));
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .alt-pill:hover {
+      border-style: solid;
+      border-color: hsl(var(--ring) / 0.5);
+      color: hsl(var(--foreground));
+      background: hsl(var(--accent));
+    }
+
+    /* Hero Card */
+    .hero-card {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      background: hsl(var(--card));
+      border: 1px solid hsl(var(--border));
+      border-radius: calc(var(--radius) + 2px);
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      position: relative;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hero-card.pulse-commit {
+      animation: commitPulse 0.38s ease-out;
+    }
+
+    @keyframes commitPulse {
+      0% { border-color: hsl(var(--ring)); box-shadow: 0 0 0 3px hsl(var(--ring) / 0.22); }
+      100% { border-color: hsl(var(--border)); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); }
+    }
+
+    .hero-top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* SVG Resistor Container */
+    .resistor-stage {
+      width: 100%;
+      max-width: 560px;
+      padding: 6px 0 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .resistor-svg {
+      width: 100%;
+      height: auto;
+      max-height: 118px;
+      overflow: visible;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.18));
+    }
+
+    .svg-band {
+      cursor: pointer;
+      transition: opacity 0.12s ease, filter 0.12s ease;
+    }
+    .svg-band:hover {
+      filter: brightness(1.15);
+    }
+
+    /* Big Value Readout */
+    .readout-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .readout-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .readout-value {
+      font-size: clamp(36px, 5vw, 56px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .readout-tol {
+      font-size: clamp(18px, 2.4vw, 24px);
+      font-weight: 500;
+      color: hsl(var(--muted-foreground));
+    }
+
+    .readout-sub {
+      font-size: 12.5px;
+      color: hsl(var(--muted-foreground));
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Stats Grid inside Hero */
+    .stats-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid hsl(var(--border));
+    }
+
+    .stat-cell {
+      background: hsl(var(--surface-subtle));
+      border: 1px solid hsl(var(--border) / 0.7);
+      border-radius: 8px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .stat-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: hsl(var(--muted-foreground));
+      font-weight: 500;
+    }
+
+    .stat-val {
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nearest-link {
+      color: hsl(var(--foreground));
+      text-decoration: underline;
+      text-decoration-color: hsl(var(--muted-foreground));
+      text-underline-offset: 2px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font: inherit;
+      padding: 0;
+    }
+    .nearest-link:hover {
+      text-decoration-color: hsl(var(--foreground));
+    }
+
+    /* Bottom Shorthand Legend Strip */
+    .legend-wrap {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .legend-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: hsl(var(--muted-foreground));
+      padding: 0 2px;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 5px;
+    }
+
+    .color-key-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 7px 7px 6px;
+      border-radius: 8px;
+      border: 1px solid hsl(var(--border));
+      background: hsl(var(--card));
+      cursor: pointer;
+      transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.08s ease;
+      user-select: none;
+      text-align: left;
+      color: hsl(var(--foreground));
+    }
+
+    .color-key-card:hover {
+      background: hsl(var(--accent));
+      border-color: hsl(var(--ring) / 0.45);
+    }
+
+    .color-key-card:active {
+      transform: scale(0.97);
+    }
+
+    .ck-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+    }
+
+    .ck-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      flex-shrink: 0;
+    }
+
+    .ck-code {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: hsl(var(--foreground));
+    }
+
+    .ck-name {
+      font-size: 10.5px;
+      color: hsl(var(--muted-foreground));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    .ck-meta {
+      font-size: 9.5px;
+      color: hsl(var(--muted-foreground) / 0.85);
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    /* Right Sidebar: Workbench Tray */
+    .tray {
+      border-left: 1px solid hsl(var(--border));
+      background: hsl(var(--surface-subtle));
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .tray-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid hsl(var(--border));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: hsl(var(--card));
+    }
+
+    .tray-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tray-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .tray-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tray-empty {
+      margin: auto 8px;
+      padding: 24px 16px;
+      text-align: center;
+      border: 1px dashed hsl(var(--border));
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: hsl(var(--muted-foreground));
+    }
+
+    .tray-empty-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: hsl(var(--foreground));
+    }
+
+    .tray-empty-desc {
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .example-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .tray-item {
+      background: hsl(var(--card));
+      border: 1px solid hsl(var(--border));
+      border-radius: 8px;
+      padding: 10px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .tray-item:hover {
+      border-color: hsl(var(--ring) / 0.4);
+      background: hsl(var(--accent) / 0.5);
+    }
+
+    .tray-item-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .tray-item-val-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .tray-item-val {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .tray-item-tol {
+      font-size: 11.5px;
+      color: hsl(var(--muted-foreground));
+    }
+
+    .tray-item-bands {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-band {
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+    }
+
+    .tray-item-code {
+      font-size: 11px;
+      color: hsl(var(--muted-foreground));
+      margin-left: 4px;
+    }
+
+    .tray-item-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .qty-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      border: 1px solid hsl(var(--border));
+      border-radius: 6px;
+      background: hsl(var(--surface-subtle));
+      height: 24px;
+      padding: 0 3px;
+    }
+
+    .qty-btn {
+      width: 18px;
+      height: 18px;
+      border: none;
+      background: transparent;
+      color: hsl(var(--muted-foreground));
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-btn:hover {
+      background: hsl(var(--accent));
+      color: hsl(var(--foreground));
+    }
+
+    .qty-num {
+      font-size: 11px;
+      font-weight: 600;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    /* Band Picker Popover */
+    .band-popover {
+      position: fixed;
+      z-index: 60;
+      background: hsl(var(--popover));
+      color: hsl(var(--popover-foreground));
+      border: 1px solid hsl(var(--border));
+      border-radius: var(--radius);
+      padding: 8px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      display: none;
+      width: 224px;
+    }
+    .band-popover.open {
+      display: block;
+    }
+    .popover-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: hsl(var(--muted-foreground));
+      padding: 2px 4px 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .popover-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+    }
+    .popover-opt {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: hsl(var(--foreground));
+      font-size: 11.5px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .popover-opt:hover {
+      background: hsl(var(--accent));
+    }
+    .popover-opt[disabled] {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 80;
+      background: hsl(var(--popover));
+      color: hsl(var(--popover-foreground));
+      border: 1px solid hsl(var(--border));
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1080px) {
+      .legend-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 860px) {
+      html, body, .app-shell {
+        overflow-y: auto;
+        height: auto;
+        min-height: 100dvh;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+      .stage {
+        overflow: visible;
+        padding: 16px;
+      }
+      .tray {
+        border-left: none;
+        border-top: 1px solid hsl(var(--border));
+        min-height: 300px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .brand-sep, .brand-sub {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12h4l2.5-6 3 12 3-12 3 12 2.5-6H22"/>
+          </svg>
+        </div>
+        <span class="brand-title">OhmKey</span>
+        <span class="brand-sep">/</span>
+        <span class="brand-sub">Keyboard-First Resistor Decoder</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="blModeBtn" class="btn btn-outline btn-xs mono" title="Toggle whether 'bl' defaults to Blue (bk = Black) or Black (bu = Blue)">
+          <span class="token-dot" id="blModeDot" style="background:#2563eb"></span>
+          <span id="blModeLabel">bl = Blue</span>
+        </button>
+
+        <button id="autoCopyBtn" class="btn btn-outline btn-xs" title="Automatically copy formatted value to clipboard when pressing Enter">
+          <span id="autoCopyLabel">Copy on ↵: Off</span>
+        </button>
+
+        <button id="themeBtn" class="btn btn-outline btn-icon" aria-label="Toggle color theme" title="Toggle dark / light theme">
+          <svg id="iconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <svg id="iconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Full-Screen Workspace -->
+    <div class="workspace">
+      <!-- Center Stage -->
+      <main class="stage">
+        <!-- Command Input -->
+        <section class="command-wrap" aria-label="Band code input">
+          <div class="command-box" id="commandBox">
+            <span class="prompt-glyph" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>
+              </svg>
+            </span>
+            <input
+              id="codeInput"
+              class="command-input mono"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              autofocus
+              placeholder="Type bands e.g. blblrg, brbkorg, yvrg — or 4.7k"
+              aria-label="Type resistor color band shorthand or resistance value"
+            />
+            <div class="command-right">
+              <button id="clearInputBtn" class="btn btn-ghost btn-xs" style="display:none" title="Clear input (Esc)">
+                Clear <kbd>Esc</kbd>
+              </button>
+              <button id="commitBtn" class="btn btn-primary btn-xs" title="Decode and add to Workbench Tray (Enter)">
+                Log <kbd style="background:transparent;border-color:currentColor;color:inherit;opacity:0.85">↵</kbd>
+              </button>
+            </div>
+          </div>
+
+          <div class="token-bar">
+            <div class="token-list" id="tokenList"></div>
+            <div id="altContainer"></div>
+          </div>
+        </section>
+
+        <!-- Hero Visual & Readout Card -->
+        <section class="hero-card" id="heroCard" aria-live="polite">
+          <div class="hero-top-bar">
+            <div class="hero-status" id="heroBadges">
+              <span class="badge" id="bandCountBadge">4-Band Carbon Film</span>
+              <span class="badge badge-outline" id="seriesBadge">E24 Check</span>
+            </div>
+            <div class="hero-actions">
+              <button id="reverseBandToggle" class="btn btn-outline btn-xs mono" style="display:none" title="Switch between 4-band and 5-band encoding">
+                5-Band
+              </button>
+              <button id="copyValueBtn" class="btn btn-outline btn-xs" title="Copy resistance value">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                </svg>
+                Copy
+              </button>
+            </div>
+          </div>
+
+          <!-- SVG Axial Resistor -->
+          <div class="resistor-stage">
+            <svg id="resistorSvg" class="resistor-svg" viewBox="0 0 560 126" role="img" aria-label="Resistor color band diagram">
+              <defs>
+                <linearGradient id="leadGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#d4d4d8"/>
+                  <stop offset="45%" stop-color="#a1a1aa"/>
+                  <stop offset="100%" stop-color="#52525b"/>
+                </linearGradient>
+                <linearGradient id="carbonBody" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f3dec0"/>
+                  <stop offset="35%" stop-color="#e3c396"/>
+                  <stop offset="82%" stop-color="#c39c6b"/>
+                  <stop offset="100%" stop-color="#9f7a4c"/>
+                </linearGradient>
+                <linearGradient id="metalBody" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#bae6fd"/>
+                  <stop offset="35%" stop-color="#7dd3fc"/>
+                  <stop offset="82%" stop-color="#38bdf8"/>
+                  <stop offset="100%" stop-color="#0284c7"/>
+                </linearGradient>
+                <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="35%" stop-color="#eab308"/>
+                  <stop offset="70%" stop-color="#a16207"/>
+                  <stop offset="100%" stop-color="#ca8a04"/>
+                </linearGradient>
+                <linearGradient id="silverGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f8fafc"/>
+                  <stop offset="38%" stop-color="#cbd5e1"/>
+                  <stop offset="72%" stop-color="#64748b"/>
+                  <stop offset="100%" stop-color="#94a3b8"/>
+                </linearGradient>
+                <linearGradient id="bodySheen" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.38"/>
+                  <stop offset="28%" stop-color="#ffffff" stop-opacity="0.06"/>
+                  <stop offset="80%" stop-color="#000000" stop-opacity="0.05"/>
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.24"/>
+                </linearGradient>
+                <clipPath id="resistorBodyClip">
+                  <path d="M 118,24 C 118,14 162,14 176,24 C 184,30 194,31 206,31 L 354,31 C 366,31 376,30 384,24 C 398,14 442,14 442,24 L 442,96 C 442,106 398,106 384,96 C 376,90 366,89 354,89 L 206,89 C 194,89 184,90 176,96 C 162,106 118,106 118,96 Z"/>
+                </clipPath>
+              </defs>
+
+              <!-- Axial Leads -->
+              <rect x="16" y="55" width="106" height="10" rx="4" fill="url(#leadGrad)"/>
+              <rect x="438" y="55" width="106" height="10" rx="4" fill="url(#leadGrad)"/>
+
+              <!-- Resistor Ceramic Body -->
+              <path id="svgBodyBase"
+                d="M 118,24 C 118,14 162,14 176,24 C 184,30 194,31 206,31 L 354,31 C 366,31 376,30 384,24 C 398,14 442,14 442,24 L 442,96 C 442,106 398,106 384,96 C 376,90 366,89 354,89 L 206,89 C 194,89 184,90 176,96 C 162,106 118,106 118,96 Z"
+                fill="url(#carbonBody)"
+                stroke="rgba(0,0,0,0.22)"
+                stroke-width="1.2"
+              />
+
+              <!-- Dynamic Color Bands Clipped to Body -->
+              <g id="svgBandsGroup" clip-path="url(#resistorBodyClip)"></g>
+
+              <!-- Specular Cylindrical Highlight Overlay -->
+              <path
+                d="M 118,24 C 118,14 162,14 176,24 C 184,30 194,31 206,31 L 354,31 C 366,31 376,30 384,24 C 398,14 442,14 442,24 L 442,96 C 442,106 398,106 384,96 C 376,90 366,89 354,89 L 206,89 C 194,89 184,90 176,96 C 162,106 118,106 118,96 Z"
+                fill="url(#bodySheen)"
+                pointer-events="none"
+              />
+
+              <!-- Subtle Band Labels Underneath -->
+              <g id="svgLabelsGroup"></g>
+            </svg>
+          </div>
+
+          <!-- Big Numeric Readout -->
+          <div class="readout-block">
+            <div class="readout-main">
+              <span class="readout-value mono" id="readoutValue">10 kΩ</span>
+              <span class="readout-tol mono" id="readoutTol">±5%</span>
+            </div>
+            <div class="readout-sub" id="readoutSub">
+              <span>Brown · Black · Orange · Gold</span>
+            </div>
+          </div>
+
+          <!-- 4-Cell Stats Row -->
+          <div class="stats-grid">
+            <div class="stat-cell">
+              <span class="stat-label">Tolerance Range</span>
+              <span class="stat-val mono" id="statRange">9.5 kΩ – 10.5 kΩ</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">Exact Ohms</span>
+              <span class="stat-val mono" id="statOhms">10,000 Ω</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">E-Series / Nearest</span>
+              <span class="stat-val" id="statSeries">Standard E12 / E24</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">Shorthand / SMD</span>
+              <span class="stat-val mono" id="statShorthand">brbkorg · SMD 103</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Shorthand Legend & Click Keypad -->
+        <section class="legend-wrap" aria-label="Color shorthand key">
+          <div class="legend-header">
+            <span>Shorthand Key — type without spaces (e.g. <code class="mono">blblrg</code>, <code class="mono">brbkorg</code>) or click to append</span>
+            <span><kbd>↵</kbd> Log &amp; next · <kbd>Tab</kbd> Cycle alt · <kbd>Esc</kbd> Clear</span>
+          </div>
+          <div class="legend-grid" id="legendGrid"></div>
+        </section>
+      </main>
+
+      <!-- Right Sidebar: Workbench Tray -->
+      <aside class="tray" aria-label="Decoded resistor workbench tray">
+        <div class="tray-header">
+          <div class="tray-title-group">
+            <span class="tray-title">Workbench Tray</span>
+            <span class="badge mono" id="trayCountBadge">0</span>
+          </div>
+          <div style="display:flex;gap:4px">
+            <button id="exportCsvBtn" class="btn btn-outline btn-xs" style="display:none" title="Download CSV BOM of logged resistors">
+              CSV
+            </button>
+            <button id="clearTrayBtn" class="btn btn-ghost btn-xs" style="display:none" title="Clear workbench tray">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="tray-list" id="trayList"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Band Click Popover -->
+  <div class="band-popover" id="bandPopover" role="dialog" aria-label="Change band color">
+    <div class="popover-title">
+      <span id="popoverRoleLabel">Band 1</span>
+      <span style="opacity:0.7">Click to swap</span>
+    </div>
+    <div class="popover-grid" id="popoverGrid"></div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // 1. IEC 60062 Resistor Color Table
+      // =========================================================================
+      const COLORS = {
+        black:  { id: 'black',  name: 'Black',  digit: 0,    mult: 1,    multLabel: '×1',     tol: null, tolLabel: '—',      tempco: 250, hex: '#18181b', svgFill: '#18181b', key: 'bk' },
+        brown:  { id: 'brown',  name: 'Brown',  digit: 1,    mult: 10,   multLabel: '×10',    tol: 1,    tolLabel: '±1%',    tempco: 100, hex: '#854d0e', svgFill: '#7c3a12', key: 'br' },
+        red:    { id: 'red',    name: 'Red',    digit: 2,    mult: 100,  multLabel: '×100',   tol: 2,    tolLabel: '±2%',    tempco: 50,  hex: '#dc2626', svgFill: '#dc2626', key: 'r'  },
+        orange: { id: 'orange', name: 'Orange', digit: 3,    mult: 1e3,  multLabel: '×1k',    tol: 0.05, tolLabel: '±0.05%', tempco: 15,  hex: '#f97316', svgFill: '#ea580c', key: 'o'  },
+        yellow: { id: 'yellow', name: 'Yellow', digit: 4,    mult: 1e4,  multLabel: '×10k',   tol: 0.02, tolLabel: '±0.02%', tempco: 25,  hex: '#facc15', svgFill: '#eab308', key: 'y'  },
+        green:  { id: 'green',  name: 'Green',  digit: 5,    mult: 1e5,  multLabel: '×100k',  tol: 0.5,  tolLabel: '±0.5%',  tempco: 20,  hex: '#16a34a', svgFill: '#16a34a', key: 'gr' },
+        blue:   { id: 'blue',   name: 'Blue',   digit: 6,    mult: 1e6,  multLabel: '×1M',    tol: 0.25, tolLabel: '±0.25%', tempco: 10,  hex: '#2563eb', svgFill: '#2563eb', key: 'bl' },
+        violet: { id: 'violet', name: 'Violet', digit: 7,    mult: 1e7,  multLabel: '×10M',   tol: 0.1,  tolLabel: '±0.1%',  tempco: 5,   hex: '#8b5cf6', svgFill: '#7c3aed', key: 'v'  },
+        grey:   { id: 'grey',   name: 'Grey',   digit: 8,    mult: 1e8,  multLabel: '×100M',  tol: 0.01, tolLabel: '±0.01%', tempco: 1,   hex: '#71717a', svgFill: '#71717a', key: 'gy' },
+        white:  { id: 'white',  name: 'White',  digit: 9,    mult: 1e9,  multLabel: '×1G',    tol: null, tolLabel: '—',      tempco: null,hex: '#f4f4f5', svgFill: '#f4f4f5', key: 'w'  },
+        gold:   { id: 'gold',   name: 'Gold',   digit: null, mult: 0.1,  multLabel: '×0.1',   tol: 5,    tolLabel: '±5%',    tempco: null,hex: '#eab308', svgFill: 'url(#goldGrad)',   key: 'g' },
+        silver: { id: 'silver', name: 'Silver', digit: null, mult: 0.01, multLabel: '×0.01',  tol: 10,   tolLabel: '±10%',   tempco: null,hex: '#94a3b8', svgFill: 'url(#silverGrad)', key: 's' }
+      };
+
+      const COLOR_LIST = Object.values(COLORS);
+
+      // Standard E-series mantissas (normalized 100..999 / 10..99)
+      const E12 = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82];
+      const E24 = [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91];
+      const E96 = [
+        100,102,105,107,110,113,115,118,121,124,127,130,133,137,140,143,147,150,154,158,162,165,169,174,
+        178,182,187,191,196,200,205,210,215,221,226,232,237,243,249,255,261,267,274,280,287,294,301,309,
+        316,324,332,340,348,357,365,374,383,392,402,412,422,432,442,453,464,475,487,499,511,523,536,549,
+        562,576,590,604,619,634,649,665,681,698,715,732,750,768,787,806,825,845,866,887,909,931,953,976
+      ];
+
+      // =========================================================================
+      // 2. App State
+      // =========================================================================
+      const state = {
+        blMode: localStorage.getItem('ohmkey_bl_mode') || 'blue', // 'blue' | 'black'
+        autoCopy: localStorage.getItem('ohmkey_autocopy') === '1',
+        theme: localStorage.getItem('ohmkey_theme') || 'dark',
+        altIndex: 0,
+        reverseBands: 4, // 4 or 5 when typing a numeric resistance
+        currentCandidates: [],
+        committed: null, // Last committed resistor object
+        activeDisplay: null, // Currently displayed resistor object
+        tray: JSON.parse(localStorage.getItem('ohmkey_tray') || '[]'),
+        popoverBandIndex: null
+      };
+
+      // =========================================================================
+      // 3. Concatenated & Delimited Shorthand Lattice Parser
+      // =========================================================================
+      function buildTokenMap() {
+        const primaryBl = state.blMode === 'blue' ? 'blue' : 'black';
+        const secondaryBl = state.blMode === 'blue' ? 'black' : 'blue';
+
+        // Comprehensive prefix + consonant-code dictionary.
+        // Super-linear length bonuses ensure explicit prefixes (e.g. "bro", "bla", "red", "gold")
+        // always dominate accidental sub-token splits (e.g. "br" + "o").
+        const entries = [
+          // Black (unambiguous prefixes bla/blac/black + codes bk/blk/k)
+          ['black', [{ color: 'black', bonus: 54 }]],
+          ['blac',  [{ color: 'black', bonus: 44 }]],
+          ['bla',   [{ color: 'black', bonus: 34 }]],
+          ['blk',   [{ color: 'black', bonus: 30 }]],
+          ['bk',    [{ color: 'black', bonus: 19 }]],
+          ['k',     [{ color: 'black', bonus: 5 }]],
+
+          // Brown (all prefixes br..brown are unambiguous)
+          ['brown', [{ color: 'brown', bonus: 54 }]],
+          ['brow',  [{ color: 'brown', bonus: 44 }]],
+          ['bro',   [{ color: 'brown', bonus: 34 }]],
+          ['brn',   [{ color: 'brown', bonus: 30 }]],
+          ['br',    [{ color: 'brown', bonus: 19 }]],
+          ['bn',    [{ color: 'brown', bonus: 16 }]],
+
+          // Red (all prefixes r..red are unambiguous)
+          ['red',   [{ color: 'red', bonus: 34 }]],
+          ['re',    [{ color: 'red', bonus: 20 }]],
+          ['rd',    [{ color: 'red', bonus: 19 }]],
+          ['r',     [{ color: 'red', bonus: 9 }]],
+
+          // Orange (all prefixes o..orange are unambiguous)
+          ['orange',[{ color: 'orange', bonus: 64 }]],
+          ['orang', [{ color: 'orange', bonus: 52 }]],
+          ['oran',  [{ color: 'orange', bonus: 44 }]],
+          ['ora',   [{ color: 'orange', bonus: 34 }]],
+          ['org',   [{ color: 'orange', bonus: 28 }]],
+          ['or',    [{ color: 'orange', bonus: 19 }]],
+          ['o',     [{ color: 'orange', bonus: 9 }]],
+
+          // Yellow (all prefixes y..yellow are unambiguous)
+          ['yellow',[{ color: 'yellow', bonus: 64 }]],
+          ['yello', [{ color: 'yellow', bonus: 52 }]],
+          ['yell',  [{ color: 'yellow', bonus: 44 }]],
+          ['yel',   [{ color: 'yellow', bonus: 34 }]],
+          ['ylw',   [{ color: 'yellow', bonus: 28 }]],
+          ['ye',    [{ color: 'yellow', bonus: 19 }]],
+          ['yl',    [{ color: 'yellow', bonus: 18 }]],
+          ['y',     [{ color: 'yellow', bonus: 9 }]],
+
+          // Green (gree/green/grn/gn unambiguous; gre/gr shared with grey; g shared with gold)
+          ['green', [{ color: 'green', bonus: 54 }]],
+          ['gree',  [{ color: 'green', bonus: 44 }]],
+          ['grn',   [{ color: 'green', bonus: 30 }]],
+          ['gn',    [{ color: 'green', bonus: 19 }]],
+          ['gre',   [
+            { color: 'green', bonus: 33, ambigGroup: 'gre' },
+            { color: 'grey',  bonus: 22, ambigGroup: 'gre' }
+          ]],
+          ['gr',    [
+            { color: 'green', bonus: 19, ambigGroup: 'gr' },
+            { color: 'grey',  bonus: 5,  ambigGroup: 'gr' }
+          ]],
+
+          // Blue (blu/blue/bu unambiguous; bl shared with black)
+          ['blue',  [{ color: 'blue', bonus: 44 }]],
+          ['blu',   [{ color: 'blue', bonus: 34 }]],
+          ['bu',    [{ color: 'blue', bonus: 19 }]],
+          ['bl',    [
+            { color: primaryBl,   bonus: 19, ambigGroup: 'bl' },
+            { color: secondaryBl, bonus: 11, ambigGroup: 'bl' }
+          ]],
+
+          // Violet / Purple (all prefixes v..violet and p..purple unambiguous)
+          ['violet',[{ color: 'violet', bonus: 64 }]],
+          ['viole', [{ color: 'violet', bonus: 52 }]],
+          ['viol',  [{ color: 'violet', bonus: 44 }]],
+          ['vio',   [{ color: 'violet', bonus: 34 }]],
+          ['vi',    [{ color: 'violet', bonus: 19 }]],
+          ['vt',    [{ color: 'violet', bonus: 19 }]],
+          ['v',     [{ color: 'violet', bonus: 9 }]],
+          ['purple',[{ color: 'violet', bonus: 64 }]],
+          ['purpl', [{ color: 'violet', bonus: 52 }]],
+          ['purp',  [{ color: 'violet', bonus: 44 }]],
+          ['pur',   [{ color: 'violet', bonus: 34 }]],
+          ['pu',    [{ color: 'violet', bonus: 19 }]],
+          ['p',     [{ color: 'violet', bonus: 8 }]],
+
+          // Grey / Gray (gra/gray/grey/gry/gy unambiguous)
+          ['grey',  [{ color: 'grey', bonus: 44 }]],
+          ['gray',  [{ color: 'grey', bonus: 44 }]],
+          ['gra',   [{ color: 'grey', bonus: 34 }]],
+          ['gry',   [{ color: 'grey', bonus: 30 }]],
+          ['gy',    [{ color: 'grey', bonus: 19 }]],
+
+          // White (all prefixes w..white unambiguous)
+          ['white', [{ color: 'white', bonus: 54 }]],
+          ['whit',  [{ color: 'white', bonus: 44 }]],
+          ['whi',   [{ color: 'white', bonus: 34 }]],
+          ['wht',   [{ color: 'white', bonus: 30 }]],
+          ['wh',    [{ color: 'white', bonus: 19 }]],
+          ['w',     [{ color: 'white', bonus: 9 }]],
+
+          // Gold (go/gol/gold/gd/gld/au unambiguous; bare g context-scored with green)
+          ['gold',  [{ color: 'gold', bonus: 44 }]],
+          ['gol',   [{ color: 'gold', bonus: 34 }]],
+          ['gld',   [{ color: 'gold', bonus: 30 }]],
+          ['go',    [{ color: 'gold', bonus: 20 }]],
+          ['gd',    [{ color: 'gold', bonus: 19 }]],
+          ['au',    [{ color: 'gold', bonus: 16 }]],
+          ['g',     [
+            { color: 'gold',  bonus: 9, bareG: true, ambigGroup: 'g' },
+            { color: 'green', bonus: 9, bareG: true, ambigGroup: 'g' }
+          ]],
+
+          // Silver (all prefixes s..silver unambiguous)
+          ['silver',[{ color: 'silver', bonus: 64 }]],
+          ['silve', [{ color: 'silver', bonus: 52 }]],
+          ['silv',  [{ color: 'silver', bonus: 44 }]],
+          ['sil',   [{ color: 'silver', bonus: 34 }]],
+          ['slv',   [{ color: 'silver', bonus: 30 }]],
+          ['si',    [{ color: 'silver', bonus: 20 }]],
+          ['sl',    [{ color: 'silver', bonus: 19 }]],
+          ['sr',    [{ color: 'silver', bonus: 18 }]],
+          ['ag',    [{ color: 'silver', bonus: 16 }]],
+          ['s',     [{ color: 'silver', bonus: 9 }]]
+        ];
+
+        return new Map(entries);
+      }
+
+      // Additional relaxed aliases allowed when user separates bands by spaces, commas, or hyphens
+      const DELIMITED_EXTRA = {
+        org: 'orange', ora: 'orange', ylw: 'yellow', vio: 'violet',
+        pur: 'violet', gry: 'grey', slv: 'silver', sr: 'silver',
+        u: 'blue', n: 'brown', a: 'grey'
+      };
+
+      function getCanonicalShorthand(bands) {
+        return bands.map((id, idx) => {
+          if (id === 'black') return state.blMode === 'black' ? 'bl' : 'bk';
+          if (id === 'blue')  return state.blMode === 'black' ? 'bu' : 'bl';
+          if (id === 'gold')  return idx === bands.length - 1 ? 'g' : 'gd';
+          return COLORS[id].key;
+        }).join('');
+      }
+
+      function computeResistorFromBands(bandIds, tokensUsed = null) {
+        const n = bandIds.length;
+        const objs = bandIds.map(id => COLORS[id]);
+
+        // Special 1-band Black 0-ohm jumper
+        if (n === 1 && bandIds[0] === 'black') {
+          return {
+            valid: true,
+            bands: bandIds,
+            tokens: tokensUsed || ['bk'],
+            bandCount: 1,
+            ohms: 0,
+            tolerance: null,
+            tempco: null,
+            isJumper: true,
+            roles: ['Zero-Ohm Jumper (0 Ω)'],
+            shorthand: getCanonicalShorthand(bandIds)
+          };
+        }
+
+        if (n < 3 || n > 6) return null;
+
+        let digits = [];
+        let multBand = null;
+        let tolBand = null;
+        let tcBand = null;
+        let roles = [];
+
+        if (n === 3) {
+          digits = [objs[0], objs[1]];
+          multBand = objs[2];
+          roles = ['1st Digit', '2nd Digit', 'Multiplier'];
+        } else if (n === 4) {
+          digits = [objs[0], objs[1]];
+          multBand = objs[2];
+          tolBand = objs[3];
+          roles = ['1st Digit', '2nd Digit', 'Multiplier', 'Tolerance'];
+        } else if (n === 5) {
+          digits = [objs[0], objs[1], objs[2]];
+          multBand = objs[3];
+          tolBand = objs[4];
+          roles = ['1st Digit', '2nd Digit', '3rd Digit', 'Multiplier', 'Tolerance'];
+        } else if (n === 6) {
+          digits = [objs[0], objs[1], objs[2]];
+          multBand = objs[3];
+          tolBand = objs[4];
+          tcBand = objs[5];
+          roles = ['1st Digit', '2nd Digit', '3rd Digit', 'Multiplier', 'Tolerance', 'Tempco'];
+        }
+
+        if (digits.some(d => d.digit === null)) return null;
+        if (!multBand || multBand.mult === null) return null;
+        if (tolBand && tolBand.tol === null) return null;
+        if (tcBand && tcBand.tempco === null) return null;
+
+        const baseVal = digits.reduce((acc, d) => acc * 10 + d.digit, 0);
+        // Avoid floating point noise like 47 * 0.1 = 4.700000000000001
+        const ohms = Number((baseVal * multBand.mult).toPrecision(12));
+        const tolerance = tolBand ? tolBand.tol : 20;
+        const tempco = tcBand ? tcBand.tempco : null;
+
+        return {
+          valid: true,
+          bands: bandIds,
+          tokens: tokensUsed || bandIds.map(id => COLORS[id].key),
+          bandCount: n,
+          baseVal,
+          ohms,
+          tolerance,
+          implicitTol: n === 3,
+          tempco,
+          roles,
+          shorthand: getCanonicalShorthand(bandIds)
+        };
+      }
+
+      function checkESeries(ohms, bandCount) {
+        if (ohms === 0) return { exact: ['Zero-Ohm'], nearest: null };
+        // Normalize to 2-digit (10..99) and 3-digit (100..999)
+        const exp = Math.floor(Math.log10(ohms));
+        const norm2 = Math.round((ohms / Math.pow(10, exp - 1)) * 1000) / 1000;
+        const norm3 = Math.round((ohms / Math.pow(10, exp - 2)) * 1000) / 1000;
+
+        const exact = [];
+        if (E12.some(v => Math.abs(v - norm2) < 1e-6)) exact.push('E12');
+        if (E24.some(v => Math.abs(v - norm2) < 1e-6)) exact.push('E24');
+        if (E96.some(v => Math.abs(v - norm3) < 1e-6)) exact.push('E96');
+
+        if (exact.length > 0) {
+          return { exact, nearest: null };
+        }
+
+        // Find nearest E24 value for helpful typo/misread suggestion
+        const pool = bandCount >= 5 ? E96 : E24;
+        const scale = bandCount >= 5 ? Math.pow(10, exp - 2) : Math.pow(10, exp - 1);
+        let bestOhms = null;
+        let bestDiff = Infinity;
+        for (const multShift of [0.1, 1, 10]) {
+          for (const m of pool) {
+            const candidate = Number((m * scale * multShift).toPrecision(10));
+            const diff = Math.abs(candidate - ohms);
+            if (diff < bestDiff) {
+              bestDiff = diff;
+              bestOhms = candidate;
+            }
+          }
+        }
+        return { exact: [], nearest: bestOhms, seriesName: bandCount >= 5 ? 'E96' : 'E24' };
+      }
+
+      function scoreCandidate(res, steps, tokenMap) {
+        let score = 0;
+        const n = res.bandCount;
+
+        // Band-count realism prior
+        if (n === 4) score += 28;
+        else if (n === 5) score += 24;
+        else if (n === 6) score += 18;
+        else if (n === 3) score += 10;
+        else if (n === 1) score += 12;
+
+        const longCount = steps.filter(s => s.raw.length >= 3).length;
+        const oneCharCount = steps.filter(s => s.raw.length === 1).length;
+
+        // Sum token specificity bonuses
+        for (let i = 0; i < steps.length; i++) {
+          const st = steps[i];
+          score += st.bonus;
+
+          // Context-sensitive bare 'g':
+          if (st.bareG) {
+            const isTolPos = (n === 4 && i === 3) || ((n === 5 || n === 6) && i === 4);
+            const isMultPos = (n === 3 && i === 2) || (n === 4 && i === 2) || ((n === 5 || n === 6) && i === 3);
+            if (isTolPos) {
+              if (st.color === 'gold') score += (n === 4 ? 22 : 10);
+              if (st.color === 'green') score += (n >= 5 ? 6 : -6);
+            } else if (isMultPos) {
+              if (st.color === 'green') score += 3;
+              if (st.color === 'gold') score += 2;
+            }
+          }
+        }
+
+        // Penalize mixing 3+ char word prefixes with 1-char tokens (e.g. splitting "bro" -> "br"+"o" inside "broblaredgold")
+        if (longCount >= 2 && oneCharCount > 0) {
+          score -= oneCharCount * 22;
+        }
+
+        // Penalize splitting an unambiguous single color prefix across adjacent tokens
+        let hasPrefixSplit = false;
+        if (tokenMap) {
+          for (let i = 0; i < steps.length - 1; i++) {
+            const merged = steps[i].raw + steps[i + 1].raw;
+            if (tokenMap.has(merged) && tokenMap.get(merged).length === 1) {
+              hasPrefixSplit = true;
+              if (longCount >= 1) score -= 32;
+            }
+          }
+        }
+        res.hasPrefixSplit = hasPrefixSplit;
+
+        // Enforce consistency for repeated ambiguous tokens (e.g. "blblrg" -> both "bl" mean Blue, or both mean Black)
+        const ambigChoice = {};
+        for (let i = 0; i < steps.length; i++) {
+          const st = steps[i];
+          if (st.ambigGroup && !st.bareG) {
+            if (ambigChoice[st.ambigGroup] && ambigChoice[st.ambigGroup] !== st.color) {
+              score -= 60;
+            }
+            ambigChoice[st.ambigGroup] = st.color;
+          }
+        }
+
+        // Non-zero leading digit prior
+        if (n >= 3 && res.bands[0] !== 'black') {
+          score += 20;
+        }
+
+        // 5-band resistors almost always use precision tolerances (1%, 0.5%, 0.25%, 0.1%)
+        if (n >= 5 && (res.bands[4] === 'brown' || res.bands[4] === 'green' || res.bands[4] === 'blue' || res.bands[4] === 'violet' || res.bands[4] === 'red')) {
+          score += 8;
+        }
+
+        // Penalize inconsistent token spelling for the same color in the same word (e.g. 'o' + 'or' both as orange)
+        const seenByColor = {};
+        for (const st of steps) {
+          if (!st.bareG) {
+            if (seenByColor[st.color] && seenByColor[st.color] !== st.raw) {
+              score -= 24;
+            }
+            seenByColor[st.color] = st.raw;
+          }
+        }
+
+        // E-series standard value bonus
+        const es = checkESeries(res.ohms, n);
+        if (es.exact.includes('E12')) score += 9;
+        if (es.exact.includes('E24')) score += 7;
+        if (es.exact.includes('E96')) score += 4;
+
+        res.hasAmbigToken = steps.some(s => Boolean(s.ambigGroup));
+        return score;
+      }
+
+      function filterDeterministicCandidates(sortedList) {
+        const deduped = dedupeCandidates(sortedList);
+        if (deduped.length <= 1) return deduped;
+        const best = deduped[0];
+        // If the winning parse used zero ambiguous tokens (e.g. bro-bla-red-gold), only keep genuinely competitive ties
+        const window = best.hasAmbigToken ? 36 : 16;
+        return deduped.filter((c, idx) => idx === 0 || (best.score - c.score) <= window);
+      }
+
+      // Parse numeric value input (Reverse Mode: e.g. "4.7k", "4k7", "220", "10k 1%", "0.22r")
+      function tryParseNumericValue(raw) {
+        const trimmed = raw.trim();
+        if (!/\d/.test(trimmed)) return null;
+
+        // Extract optional tolerance like "1%", "±0.5%", "5%"
+        let tol = null;
+        const withoutTol = trimmed.replace(/(?:±|\+-)?\s*(\d+(?:\.\d+)?)\s*%/i, (_, p1) => {
+          tol = parseFloat(p1);
+          return ' ';
+        }).trim();
+
+        // Match forms like "4.7k", "4k7", "220", "220r", "1.5M", "100 ohm", "47mΩ"
+        const m1 = withoutTol.match(/^(\d+(?:\.\d+)?)\s*(m(?:illi)?(?:ohm|Ω)|[rRΩ]|k(?:ilo)?|M|meg|[mM]|G(?:iga)?)?\s*(?:ohm|ohms|Ω)?$/);
+        const m2 = withoutTol.match(/^(\d+)([rRkKmMgG])(\d+)$/);
+
+        let ohms = null;
+        if (m2) {
+          const whole = parseInt(m2[1], 10);
+          const frac = parseFloat('0.' + m2[3]);
+          const unit = m2[2];
+          const mult = (unit === 'r' || unit === 'R') ? 1
+            : (unit === 'k' || unit === 'K') ? 1e3
+            : (unit === 'm' || unit === 'M') ? 1e6
+            : 1e9;
+          ohms = Number(((whole + frac) * mult).toPrecision(12));
+        } else if (m1) {
+          const val = parseFloat(m1[1]);
+          const u = m1[2] || '';
+          let mult = 1;
+          if (/^m(?:illi)?(?:ohm|Ω)$/i.test(u)) mult = 1e-3;
+          else if (/^[kK]/.test(u)) mult = 1e3;
+          else if (/^(?:M|meg|[mM])$/.test(u)) mult = 1e6;
+          else if (/^[gG]/.test(u)) mult = 1e9;
+          ohms = Number((val * mult).toPrecision(12));
+        } else {
+          return null;
+        }
+
+        if (ohms === null || isNaN(ohms) || ohms < 0 || ohms >= 1e12) return null;
+
+        // Special 0 ohm
+        if (ohms === 0) {
+          const r = computeResistorFromBands(['black']);
+          r.isReverse = true;
+          return [r];
+        }
+
+        if (ohms < 0.1) return null; // Below silver multiplier range (10 * 0.01 = 0.10 ohm)
+
+        // Map tolerance to closest valid tolerance band color
+        const tolColors = [
+          { tol: 1, id: 'brown' }, { tol: 2, id: 'red' }, { tol: 0.5, id: 'green' },
+          { tol: 0.25, id: 'blue' }, { tol: 0.1, id: 'violet' }, { tol: 0.05, id: 'orange' },
+          { tol: 0.02, id: 'yellow' }, { tol: 0.01, id: 'grey' }, { tol: 5, id: 'gold' }, { tol: 10, id: 'silver' }
+        ];
+
+        function encodeToBands(targetBandCount) {
+          const sigCount = targetBandCount === 5 ? 3 : 2;
+          const defaultTolId = targetBandCount === 5 ? 'brown' : 'gold';
+          let tolId = defaultTolId;
+          if (tol !== null) {
+            let best = tolColors[0];
+            for (const tc of tolColors) {
+              if (Math.abs(tc.tol - tol) < Math.abs(best.tol - tol)) best = tc;
+            }
+            tolId = best.id;
+          }
+
+          const minBase = sigCount === 3 ? 100 : 10;
+          const maxBase = sigCount === 3 ? 999 : 99;
+          const multExps = [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+          let bestBands = null;
+          let bestErr = Infinity;
+
+          for (const exp of multExps) {
+            const multVal = Math.pow(10, exp);
+            const scaled = Math.round(ohms / multVal);
+            if (scaled >= minBase && scaled <= maxBase) {
+              const actual = Number((scaled * multVal).toPrecision(12));
+              const err = Math.abs(actual - ohms);
+              if (err < bestErr) {
+                bestErr = err;
+                const digChars = String(scaled).split('').map(Number);
+                const digitColorIds = digChars.map(d => COLOR_LIST.find(c => c.digit === d).id);
+                const multColor = COLOR_LIST.find(c => c.mult !== null && Math.abs(c.mult - multVal) / multVal < 1e-6);
+                if (multColor) {
+                  bestBands = [...digitColorIds, multColor.id, tolId];
+                }
+              }
+            }
+          }
+          if (!bestBands) return null;
+          const comp = computeResistorFromBands(bestBands);
+          if (comp) comp.isReverse = true;
+          return comp;
+        }
+
+        const r4 = encodeToBands(4);
+        const r5 = encodeToBands(5);
+
+        // Determine if 3 significant digits are needed (e.g. 4.75k or 1% explicit tolerance)
+        const needs5 = (tol !== null && tol <= 2 && tol !== 5) ||
+          (r4 && r5 && Math.abs(r4.ohms - ohms) > Math.abs(r5.ohms - ohms) + 1e-9);
+
+        const ordered = [];
+        if (state.reverseBands === 5 || needs5) {
+          if (r5) ordered.push(r5);
+          if (r4) ordered.push(r4);
+        } else {
+          if (r4) ordered.push(r4);
+          if (r5) ordered.push(r5);
+        }
+        return ordered.length ? ordered : null;
+      }
+
+      // Main parser returning { mode, candidates, partialBands, pendingPrefix, pendingMatches, error }
+      function parseInput(rawInput) {
+        const cleaned = rawInput.trim();
+        if (!cleaned) {
+          return { mode: 'empty', candidates: [] };
+        }
+
+        // 1. Check reverse numeric value mode first if digits are present
+        const numericCandidates = tryParseNumericValue(cleaned);
+        if (numericCandidates) {
+          return { mode: 'reverse', candidates: numericCandidates };
+        }
+
+        const lower = cleaned.toLowerCase();
+        const tokenMap = buildTokenMap();
+
+        // 2. If user typed explicit separators (spaces, hyphens, commas, slashes)
+        if (/[\s,\-\/]+/.test(lower)) {
+          const parts = lower.split(/[\s,\-\/]+/).filter(Boolean);
+          const choicesPerPart = [];
+          const partialColors = [];
+
+          for (let i = 0; i < parts.length; i++) {
+            const p = parts[i];
+            if (tokenMap.has(p)) {
+              choicesPerPart.push(tokenMap.get(p).map(o => ({ ...o, raw: p })));
+              partialColors.push(tokenMap.get(p)[0].color);
+            } else if (DELIMITED_EXTRA[p]) {
+              choicesPerPart.push([{ color: DELIMITED_EXTRA[p], bonus: 14, raw: p }]);
+              partialColors.push(DELIMITED_EXTRA[p]);
+            } else {
+              // Prefix match against color names or keys
+              const prefixHits = COLOR_LIST.filter(c => c.name.toLowerCase().startsWith(p) || c.key.startsWith(p));
+              if (i === parts.length - 1 && prefixHits.length > 0) {
+                return {
+                  mode: 'partial',
+                  candidates: [],
+                  partialBands: partialColors,
+                  partialTokens: parts.slice(0, -1),
+                  pendingPrefix: p,
+                  pendingMatches: prefixHits.map(c => `${c.key} ${c.name}`)
+                };
+              }
+              return { mode: 'error', candidates: [], error: `Unknown band token "${p}"` };
+            }
+          }
+
+          if (choicesPerPart.length > 6) {
+            return { mode: 'error', candidates: [], error: 'Maximum 6 bands supported' };
+          }
+
+          const candidates = [];
+          function expandDelimited(idx, accSteps) {
+            if (idx === choicesPerPart.length) {
+              const bandIds = accSteps.map(s => s.color);
+              const tokens = accSteps.map(s => s.raw);
+              const res = computeResistorFromBands(bandIds, tokens);
+              if (res) {
+                res.score = scoreCandidate(res, accSteps, tokenMap);
+                candidates.push(res);
+              }
+              return;
+            }
+            for (const opt of choicesPerPart[idx]) {
+              expandDelimited(idx + 1, [...accSteps, opt]);
+            }
+          }
+          expandDelimited(0, []);
+          candidates.sort((a, b) => b.score - a.score);
+
+          if (candidates.length > 0) {
+            return { mode: 'complete', candidates: filterDeterministicCandidates(candidates) };
+          }
+
+          if (partialColors.length <= 2) {
+            return {
+              mode: 'partial',
+              candidates: [],
+              partialBands: partialColors,
+              partialTokens: parts,
+              pendingPrefix: '',
+              pendingMatches: []
+            };
+          }
+          return { mode: 'error', candidates: [], error: 'Invalid electrical band combination' };
+        }
+
+        // 3. Concatenated Lattice Parser (e.g. "blblrg", "brbkorg", "yvrg")
+        if (!/^[a-z]+$/.test(lower)) {
+          return { mode: 'error', candidates: [], error: 'Use letters for bands (blblrg) or digits for ohms (4.7k)' };
+        }
+
+        // If the entire typed word so far is a single non-black color prefix (e.g. "brow" while typing "brown"),
+        // preview it cleanly as Band 1 rather than splitting "brow" into 3 bands ("br" + "o" + "w").
+        if (tokenMap.has(lower)) {
+          const singleColor = tokenMap.get(lower)[0].color;
+          if (singleColor !== 'black' && COLORS[singleColor].digit !== null) {
+            const moreMatches = Array.from(tokenMap.keys()).filter(k => k.startsWith(lower) && k !== lower);
+            return {
+              mode: 'partial',
+              candidates: [],
+              partialBands: [singleColor],
+              partialTokens: [lower],
+              pendingPrefix: '',
+              pendingMatches: moreMatches.length ? [`${COLORS[singleColor].name}`] : []
+            };
+          }
+        }
+
+        const maxTokenLen = 6;
+        const completeCandidates = [];
+        let bestPartial = null; // Best prefix segmentation into 1..5 bands + optional trailing prefix
+
+        const allTokenKeys = Array.from(tokenMap.keys());
+
+        function dfs(pos, steps) {
+          if (steps.length > 6) return;
+
+          if (pos === lower.length) {
+            const bandIds = steps.map(s => s.color);
+            const tokens = steps.map(s => s.raw);
+            const res = computeResistorFromBands(bandIds, tokens);
+            if (res) {
+              res.score = scoreCandidate(res, steps, tokenMap);
+              completeCandidates.push(res);
+            } else if (steps.length <= 2) {
+              // Valid 1 or 2 digit bands typed so far
+              const digitsValid = bandIds.every(id => COLORS[id].digit !== null);
+              if (digitsValid) {
+                const pScore = steps.reduce((a, s) => a + s.bonus, 0);
+                if (!bestPartial || pScore > bestPartial.score) {
+                  bestPartial = {
+                    score: pScore,
+                    partialBands: bandIds,
+                    partialTokens: tokens,
+                    pendingPrefix: '',
+                    pendingMatches: []
+                  };
+                }
+              }
+            }
+            return;
+          }
+
+          // Also check if remaining tail (1..5 chars) is an unfinished prefix of a known token
+          const rem = lower.slice(pos);
+          if (rem.length <= 5 && steps.length <= 5) {
+            const matchingTokens = allTokenKeys.filter(k => k.startsWith(rem) && k !== rem);
+            if (matchingTokens.length > 0) {
+              const bandIds = steps.map(s => s.color);
+              // Verify prefix bands make sense so far (leading digits cannot be gold/silver)
+              const prefixOk = bandIds.every((id, idx) => idx >= 2 || COLORS[id].digit !== null);
+              if (prefixOk) {
+                const seenColors = new Set();
+                const hints = [];
+                for (const tk of matchingTokens) {
+                  const colId = tokenMap.get(tk)[0].color;
+                  if (!seenColors.has(colId)) {
+                    seenColors.add(colId);
+                    hints.push(`${COLORS[colId].key} ${COLORS[colId].name}`);
+                  }
+                }
+                const pScore = steps.reduce((a, s) => a + s.bonus, 0) - rem.length * 4;
+                if (!bestPartial || pScore > bestPartial.score) {
+                  bestPartial = {
+                    score: pScore,
+                    partialBands: bandIds,
+                    partialTokens: steps.map(s => s.raw),
+                    pendingPrefix: rem,
+                    pendingMatches: hints.slice(0, 4)
+                  };
+                }
+              }
+            }
+          }
+
+          const limit = Math.min(maxTokenLen, lower.length - pos);
+          for (let len = limit; len >= 1; len--) {
+            const sub = lower.slice(pos, pos + len);
+            if (tokenMap.has(sub)) {
+              for (const opt of tokenMap.get(sub)) {
+                dfs(pos + len, [...steps, { ...opt, raw: sub }]);
+              }
+            }
+          }
+        }
+
+        dfs(0, []);
+
+        if (completeCandidates.length > 0) {
+          completeCandidates.sort((a, b) => b.score - a.score);
+          const topComplete = completeCandidates[0];
+          // While mid-typing Band 2 (e.g. "brobl" or "brobla" on the way to "broblaredgold"),
+          // prefer the unsplit 2-band partial preview over a 3-band no-tolerance parse that only succeeded by splitting "bro" -> "br"+"o".
+          if (
+            topComplete.bandCount === 3 &&
+            topComplete.hasPrefixSplit &&
+            bestPartial &&
+            bestPartial.partialBands.length === 2 &&
+            !bestPartial.pendingPrefix
+          ) {
+            return { mode: 'partial', candidates: [], ...bestPartial };
+          }
+          return { mode: 'complete', candidates: filterDeterministicCandidates(completeCandidates) };
+        }
+
+        if (bestPartial) {
+          return { mode: 'partial', candidates: [], ...bestPartial };
+        }
+
+        return { mode: 'error', candidates: [], error: 'Unrecognized band sequence — check shorthand strip below' };
+      }
+
+      function dedupeCandidates(list) {
+        const seen = new Set();
+        const out = [];
+        for (const item of list) {
+          const sig = item.bands.join('-');
+          if (!seen.has(sig)) {
+            seen.add(sig);
+            out.push(item);
+          }
+        }
+        return out;
+      }
+
+      // =========================================================================
+      // 4. Formatting Helpers
+      // =========================================================================
+      function formatOhms(ohms) {
+        if (ohms === 0) return '0 Ω';
+        if (ohms >= 1e9) return `${trimFloat(ohms / 1e9)} GΩ`;
+        if (ohms >= 1e6) return `${trimFloat(ohms / 1e6)} MΩ`;
+        if (ohms >= 1e3) return `${trimFloat(ohms / 1e3)} kΩ`;
+        return `${trimFloat(ohms)} Ω`;
+      }
+
+      function trimFloat(n) {
+        const fixed = Number(n.toPrecision(4));
+        return String(fixed);
+      }
+
+      function formatExactOhms(ohms) {
+        if (ohms >= 1 && Number.isInteger(ohms)) {
+          return ohms.toLocaleString('en-US') + ' Ω';
+        }
+        return trimFloat(ohms) + ' Ω';
+      }
+
+      function computeSmdCode(res) {
+        if (!res || res.ohms === 0) return '000';
+        const n = res.bandCount;
+        if (res.ohms < 10 && res.ohms >= 0.1) {
+          const str = res.ohms.toFixed(res.ohms < 1 ? 2 : 1).replace('.', 'R').replace(/R0$/, 'R');
+          return str;
+        }
+        if (n >= 5) {
+          // 4-digit SMD
+          const exp = Math.round(Math.log10(res.ohms / res.baseVal));
+          if (exp >= 0 && exp <= 9) return `${res.baseVal}${exp}`;
+        } else {
+          const exp = Math.round(Math.log10(res.ohms / res.baseVal));
+          if (exp >= 0 && exp <= 9) return `${res.baseVal}${exp}`;
+        }
+        return '—';
+      }
+
+      // =========================================================================
+      // 5. DOM References & Rendering
+      // =========================================================================
+      const el = {
+        input: document.getElementById('codeInput'),
+        commandBox: document.getElementById('commandBox'),
+        clearInputBtn: document.getElementById('clearInputBtn'),
+        commitBtn: document.getElementById('commitBtn'),
+        tokenList: document.getElementById('tokenList'),
+        altContainer: document.getElementById('altContainer'),
+        heroCard: document.getElementById('heroCard'),
+        bandCountBadge: document.getElementById('bandCountBadge'),
+        seriesBadge: document.getElementById('seriesBadge'),
+        reverseBandToggle: document.getElementById('reverseBandToggle'),
+        copyValueBtn: document.getElementById('copyValueBtn'),
+        svgBodyBase: document.getElementById('svgBodyBase'),
+        svgBandsGroup: document.getElementById('svgBandsGroup'),
+        svgLabelsGroup: document.getElementById('svgLabelsGroup'),
+        readoutValue: document.getElementById('readoutValue'),
+        readoutTol: document.getElementById('readoutTol'),
+        readoutSub: document.getElementById('readoutSub'),
+        statRange: document.getElementById('statRange'),
+        statOhms: document.getElementById('statOhms'),
+        statSeries: document.getElementById('statSeries'),
+        statShorthand: document.getElementById('statShorthand'),
+        legendGrid: document.getElementById('legendGrid'),
+        trayList: document.getElementById('trayList'),
+        trayCountBadge: document.getElementById('trayCountBadge'),
+        exportCsvBtn: document.getElementById('exportCsvBtn'),
+        clearTrayBtn: document.getElementById('clearTrayBtn'),
+        blModeBtn: document.getElementById('blModeBtn'),
+        blModeDot: document.getElementById('blModeDot'),
+        blModeLabel: document.getElementById('blModeLabel'),
+        autoCopyBtn: document.getElementById('autoCopyBtn'),
+        autoCopyLabel: document.getElementById('autoCopyLabel'),
+        themeBtn: document.getElementById('themeBtn'),
+        iconSun: document.getElementById('iconSun'),
+        iconMoon: document.getElementById('iconMoon'),
+        bandPopover: document.getElementById('bandPopover'),
+        popoverRoleLabel: document.getElementById('popoverRoleLabel'),
+        popoverGrid: document.getElementById('popoverGrid'),
+        toast: document.getElementById('toast')
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 1900);
+      }
+
+      function applyTheme() {
+        const isDark = state.theme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        el.iconSun.style.display = isDark ? 'block' : 'none';
+        el.iconMoon.style.display = isDark ? 'none' : 'block';
+        localStorage.setItem('ohmkey_theme', state.theme);
+      }
+
+      function applyTopControls() {
+        const isBlue = state.blMode === 'blue';
+        el.blModeDot.style.background = isBlue ? COLORS.blue.hex : COLORS.black.hex;
+        el.blModeLabel.textContent = isBlue ? 'bl = Blue' : 'bl = Black';
+        el.autoCopyLabel.textContent = `Copy on ↵: ${state.autoCopy ? 'On' : 'Off'}`;
+        renderLegend();
+      }
+
+      function renderLegend() {
+        el.legendGrid.innerHTML = '';
+        for (const c of COLOR_LIST) {
+          let shownKey = c.key;
+          if (c.id === 'black') shownKey = state.blMode === 'black' ? 'bl' : 'bk';
+          if (c.id === 'blue')  shownKey = state.blMode === 'black' ? 'bu' : 'bl';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'color-key-card';
+          btn.title = `Click to append "${shownKey}" (${c.name})`;
+          btn.setAttribute('aria-label', `${c.name} (${shownKey})`);
+
+          const swatchBg = c.id === 'gold'
+            ? 'linear-gradient(135deg,#fef08a,#ca8a04)'
+            : c.id === 'silver'
+            ? 'linear-gradient(135deg,#f8fafc,#64748b)'
+            : c.hex;
+
+          btn.innerHTML = `
+            <div class="ck-top">
+              <span class="ck-swatch" style="background:${swatchBg}"></span>
+              <span class="ck-code mono">${shownKey}</span>
+            </div>
+            <span class="ck-name">${c.name}</span>
+            <div class="ck-meta mono">
+              <span>${c.digit !== null ? c.digit : '—'}</span>
+              <span>${c.tol !== null ? '±' + c.tol + '%' : c.multLabel}</span>
+            </div>
+          `;
+
+          btn.addEventListener('click', () => {
+            // If current input is numeric, clear first so appending a color band starts fresh
+            if (/\d/.test(el.input.value)) {
+              el.input.value = '';
+            }
+            // Disambiguate bare 'g' when appending Gold vs Green in non-tolerance slots
+            let appendCode = shownKey;
+            if (c.id === 'gold' && el.input.value.length < 2) {
+              appendCode = 'gd';
+            }
+            el.input.value += appendCode;
+            state.altIndex = 0;
+            onInputChanged();
+            el.input.focus();
+          });
+
+          el.legendGrid.appendChild(btn);
+        }
+      }
+
+      // Render realistic SVG bands on the axial resistor
+      function renderSvgResistor(bandIds, roles = [], isPartial = false) {
+        const n = bandIds.length;
+        const isMetalFilm = n >= 5;
+        el.svgBodyBase.setAttribute('fill', isMetalFilm ? 'url(#metalBody)' : 'url(#carbonBody)');
+
+        el.svgBandsGroup.innerHTML = '';
+        el.svgLabelsGroup.innerHTML = '';
+
+        // Slot x-positions on the 118..442 resistor body (end caps: 140..170 and 390..420; waist: 196..364)
+        let positions = [];
+        if (n === 1) {
+          positions = [271];
+        } else if (n === 2) {
+          positions = [196, 236];
+        } else if (n === 3) {
+          positions = [196, 238, 280];
+        } else if (n === 4) {
+          positions = [192, 232, 272, 356]; // Gap before tolerance band!
+        } else if (n === 5) {
+          positions = [184, 218, 252, 286, 358];
+        } else if (n === 6) {
+          positions = [154, 196, 230, 264, 326, 392]; // Tempco on right cap
+        }
+
+        const bandWidth = n >= 5 ? 16 : 18;
+
+        bandIds.forEach((id, idx) => {
+          const c = COLORS[id];
+          if (!c) return;
+          const x = positions[idx];
+
+          const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          rect.setAttribute('x', String(x));
+          rect.setAttribute('y', '10');
+          rect.setAttribute('width', String(bandWidth));
+          rect.setAttribute('height', '102');
+          rect.setAttribute('fill', c.svgFill);
+          rect.setAttribute('class', 'svg-band');
+          if (id === 'white' || id === 'yellow') {
+            rect.setAttribute('stroke', 'rgba(0,0,0,0.18)');
+            rect.setAttribute('stroke-width', '0.8');
+          }
+
+          const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+          title.textContent = `${roles[idx] || 'Band ' + (idx + 1)}: ${c.name} (click to change)`;
+          rect.appendChild(title);
+
+          if (!isPartial) {
+            rect.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              openBandPopover(idx, ev.clientX, ev.clientY);
+            });
+          }
+
+          el.svgBandsGroup.appendChild(rect);
+
+          // Label below body
+          const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          lbl.setAttribute('x', String(x + bandWidth / 2));
+          lbl.setAttribute('y', '118');
+          lbl.setAttribute('text-anchor', 'middle');
+          lbl.setAttribute('fill', 'currentColor');
+          lbl.setAttribute('opacity', '0.55');
+          lbl.setAttribute('font-size', '10');
+          lbl.setAttribute('font-family', 'ui-monospace, SFMono-Regular, Menlo, monospace');
+
+          let shortVal = '';
+          if (n === 1) shortVal = '0Ω';
+          else if ((n <= 4 && idx < 2) || (n >= 5 && idx < 3)) shortVal = String(c.digit);
+          else if ((n <= 4 && idx === 2) || (n >= 5 && idx === 3)) shortVal = c.multLabel;
+          else if ((n === 4 && idx === 3) || (n >= 5 && idx === 4)) shortVal = c.tolLabel;
+          else if (n === 6 && idx === 5) shortVal = `${c.tempco}ppm`;
+
+          lbl.textContent = shortVal;
+          el.svgLabelsGroup.appendChild(lbl);
+        });
+
+        // Ghost placeholder slots when typing partial 1 or 2 bands
+        if (isPartial && n < 4) {
+          const ghostPos = [192, 232, 272, 356];
+          for (let i = n; i < 4; i++) {
+            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('x', String(ghostPos[i]));
+            rect.setAttribute('y', '10');
+            rect.setAttribute('width', '18');
+            rect.setAttribute('height', '102');
+            rect.setAttribute('fill', 'none');
+            rect.setAttribute('stroke', 'rgba(0,0,0,0.28)');
+            rect.setAttribute('stroke-dasharray', '4 3');
+            rect.setAttribute('stroke-width', '1.2');
+            el.svgBandsGroup.appendChild(rect);
+          }
+        }
+      }
+
+      function renderHeroResistor(res, statusNote = null) {
+        if (!res) return;
+        state.activeDisplay = res;
+
+        renderSvgResistor(res.bands, res.roles, false);
+
+        // Top badges
+        if (res.isJumper) {
+          el.bandCountBadge.textContent = '1-Band Zero-Ohm Link';
+        } else {
+          const film = res.bandCount >= 5 ? 'Precision Metal Film' : 'Carbon / Thick Film';
+          el.bandCountBadge.textContent = `${res.bandCount}-Band · ${film}`;
+        }
+
+        const es = checkESeries(res.ohms, res.bandCount);
+        if (es.exact.length > 0) {
+          el.seriesBadge.className = 'badge badge-success';
+          el.seriesBadge.textContent = `Standard ${es.exact.join(' / ')}`;
+        } else {
+          el.seriesBadge.className = 'badge badge-warning';
+          el.seriesBadge.textContent = `Non-standard ${es.seriesName}`;
+        }
+
+        // Reverse toggle visibility
+        if (res.isReverse && !res.isJumper) {
+          el.reverseBandToggle.style.display = 'inline-flex';
+          el.reverseBandToggle.textContent = `Switch to ${res.bandCount === 4 ? '5-Band' : '4-Band'}`;
+        } else {
+          el.reverseBandToggle.style.display = 'none';
+        }
+
+        // Big Readout
+        el.readoutValue.textContent = formatOhms(res.ohms);
+        if (res.isJumper) {
+          el.readoutTol.textContent = 'Jumper';
+        } else {
+          const tolStr = `±${res.tolerance}%` + (res.implicitTol ? ' (no band)' : '');
+          const tcStr = res.tempco ? ` · ${res.tempco} ppm/K` : '';
+          el.readoutTol.textContent = tolStr + tcStr;
+        }
+
+        const namesStr = res.bands.map(id => COLORS[id].name).join(' · ');
+        el.readoutSub.innerHTML = statusNote
+          ? `<span>${namesStr}</span><span>—</span><span style="opacity:0.8">${statusNote}</span>`
+          : `<span>${namesStr}</span>`;
+
+        // 4 Stats cells
+        if (res.isJumper) {
+          el.statRange.textContent = '< 0.05 Ω max';
+        } else {
+          const minV = res.ohms * (1 - res.tolerance / 100);
+          const maxV = res.ohms * (1 + res.tolerance / 100);
+          el.statRange.textContent = `${formatOhms(minV)} – ${formatOhms(maxV)}`;
+        }
+
+        el.statOhms.textContent = formatExactOhms(res.ohms);
+
+        if (es.exact.length > 0) {
+          el.statSeries.textContent = `Matches ${es.exact.join(', ')}`;
+        } else if (es.nearest !== null) {
+          // Compute 4/5-band shorthand of nearest standard value so user can click it!
+          const nearParsed = tryParseNumericValue(`${es.nearest} ${res.tolerance}%`);
+          const nearRes = nearParsed ? nearParsed[0] : null;
+          if (nearRes) {
+            el.statSeries.innerHTML = `Near ${es.seriesName}: <button type="button" class="nearest-link mono" data-code="${nearRes.shorthand}" title="Load ${formatOhms(es.nearest)} (${nearRes.shorthand})">${formatOhms(es.nearest)} (${nearRes.shorthand})</button>`;
+            const btn = el.statSeries.querySelector('.nearest-link');
+            if (btn) {
+              btn.addEventListener('click', () => {
+                el.input.value = nearRes.shorthand;
+                state.altIndex = 0;
+                onInputChanged();
+                el.input.focus();
+              });
+            }
+          } else {
+            el.statSeries.textContent = `Nearest ${es.seriesName}: ${formatOhms(es.nearest)}`;
+          }
+        }
+
+        const smd = computeSmdCode(res);
+        el.statShorthand.textContent = `${res.shorthand} · SMD ${smd}`;
+      }
+
+      function renderTokenBar(parsed) {
+        el.tokenList.innerHTML = '';
+        el.altContainer.innerHTML = '';
+
+        if (parsed.mode === 'empty') {
+          if (state.committed) {
+            const hint = document.createElement('span');
+            hint.style.fontSize = '12px';
+            hint.style.color = 'hsl(var(--muted-foreground))';
+            hint.innerHTML = `Logged <strong class="mono" style="color:hsl(var(--foreground))">${formatOhms(state.committed.ohms)}</strong> — ready for next band code`;
+            el.tokenList.appendChild(hint);
+          } else {
+            const hint = document.createElement('span');
+            hint.style.fontSize = '12px';
+            hint.style.color = 'hsl(var(--muted-foreground))';
+            hint.innerHTML = `Try typing <button class="nearest-link mono" data-demo="blblrg">blblrg</button>, <button class="nearest-link mono" data-demo="brbkorg">brbkorg</button>, <button class="nearest-link mono" data-demo="rrbrg">rrbrg</button>, or <button class="nearest-link mono" data-demo="4.7k 1%">4.7k 1%</button> then press <kbd>↵</kbd>`;
+            hint.querySelectorAll('[data-demo]').forEach(b => {
+              b.addEventListener('click', () => {
+                el.input.value = b.getAttribute('data-demo');
+                state.altIndex = 0;
+                onInputChanged();
+                el.input.focus();
+              });
+            });
+            el.tokenList.appendChild(hint);
+          }
+          return;
+        }
+
+        if (parsed.mode === 'complete' || parsed.mode === 'reverse') {
+          const candidates = parsed.candidates;
+          const idx = state.altIndex % candidates.length;
+          const active = candidates[idx];
+
+          active.bands.forEach((id, bIdx) => {
+            const c = COLORS[id];
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'token-chip';
+            chip.title = `${active.roles[bIdx]}: click to change band color`;
+
+            const tokText = parsed.mode === 'reverse' ? c.key : (active.tokens[bIdx] || c.key);
+            let roleShort = '';
+            if (active.isJumper) roleShort = '0Ω';
+            else if ((active.bandCount <= 4 && bIdx < 2) || (active.bandCount >= 5 && bIdx < 3)) roleShort = String(c.digit);
+            else if ((active.bandCount <= 4 && bIdx === 2) || (active.bandCount >= 5 && bIdx === 3)) roleShort = c.multLabel;
+            else if ((active.bandCount === 4 && bIdx === 3) || (active.bandCount >= 5 && bIdx === 4)) roleShort = c.tolLabel;
+            else if (active.bandCount === 6 && bIdx === 5) roleShort = `${c.tempco}ppm`;
+
+            const dotBg = id === 'gold'
+              ? 'linear-gradient(135deg,#fef08a,#ca8a04)'
+              : id === 'silver'
+              ? 'linear-gradient(135deg,#f8fafc,#64748b)'
+              : c.hex;
+
+            chip.innerHTML = `
+              <span class="token-dot" style="background:${dotBg}"></span>
+              <span class="token-code mono">${tokText}</span>
+              <span style="font-weight:500">${c.name}</span>
+              <span class="token-role mono">${roleShort}</span>
+            `;
+
+            chip.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              openBandPopover(bIdx, ev.clientX, ev.clientY);
+            });
+            el.tokenList.appendChild(chip);
+          });
+
+          // Show alternate interpretations if any exist (e.g. bl = Black vs Blue, g = Green vs Gold, 4-band vs 5-band)
+          if (candidates.length > 1) {
+            const nextCand = candidates[(idx + 1) % candidates.length];
+            const altBtn = document.createElement('button');
+            altBtn.type = 'button';
+            altBtn.className = 'alt-pill';
+            altBtn.title = 'Press Tab or click to cycle alternate interpretation';
+            const nextDesc = `${formatOhms(nextCand.ohms)} ±${nextCand.tolerance || 0}% (${nextCand.bands.map(b => COLORS[b].name).join('·')})`;
+            altBtn.innerHTML = `<span>Alt ${idx + 1}/${candidates.length}: <strong>${nextDesc}</strong></span> <kbd>Tab</kbd>`;
+            altBtn.addEventListener('click', () => {
+              state.altIndex = (state.altIndex + 1) % candidates.length;
+              onInputChanged(true);
+              el.input.focus();
+            });
+            el.altContainer.appendChild(altBtn);
+          }
+          return;
+        }
+
+        if (parsed.mode === 'partial') {
+          (parsed.partialBands || []).forEach((id, bIdx) => {
+            const c = COLORS[id];
+            const chip = document.createElement('span');
+            chip.className = 'token-chip';
+            chip.style.cursor = 'default';
+            const tok = (parsed.partialTokens && parsed.partialTokens[bIdx]) || c.key;
+            chip.innerHTML = `
+              <span class="token-dot" style="background:${c.hex}"></span>
+              <span class="token-code mono">${tok}</span>
+              <span style="font-weight:500">${c.name}</span>
+              <span class="token-role mono">${c.digit !== null ? c.digit : ''}</span>
+            `;
+            el.tokenList.appendChild(chip);
+          });
+
+          if (parsed.pendingPrefix) {
+            const pend = document.createElement('span');
+            pend.className = 'token-chip token-pending mono';
+            pend.textContent = `${parsed.pendingPrefix}… → ${parsed.pendingMatches.join(' · ')}`;
+            el.tokenList.appendChild(pend);
+          } else {
+            const more = document.createElement('span');
+            more.className = 'token-chip token-pending';
+            const needed = Math.max(1, 3 - (parsed.partialBands ? parsed.partialBands.length : 0));
+            more.textContent = `+ ${needed} more band${needed > 1 ? 's' : ''}…`;
+            el.tokenList.appendChild(more);
+          }
+          return;
+        }
+
+        if (parsed.mode === 'error') {
+          const err = document.createElement('span');
+          err.className = 'token-chip token-error';
+          err.textContent = parsed.error;
+          el.tokenList.appendChild(err);
+        }
+      }
+
+      function onInputChanged(keepAltIndex = false) {
+        if (!keepAltIndex) state.altIndex = 0;
+        const val = el.input.value;
+        el.clearInputBtn.style.display = val.length > 0 ? 'inline-flex' : 'none';
+
+        const parsed = parseInput(val);
+        state.currentCandidates = parsed.candidates || [];
+        renderTokenBar(parsed);
+
+        if (parsed.mode === 'complete' || parsed.mode === 'reverse') {
+          const active = parsed.candidates[state.altIndex % parsed.candidates.length];
+          renderHeroResistor(active, parsed.mode === 'reverse' ? 'Encoded from value' : null);
+        } else if (parsed.mode === 'partial' && parsed.partialBands && parsed.partialBands.length > 0) {
+          // Live partial preview on the SVG resistor
+          renderSvgResistor(parsed.partialBands, [], true);
+          const digitsStr = parsed.partialBands.map(id => COLORS[id].digit).filter(d => d !== null).join('');
+          el.readoutValue.textContent = digitsStr ? `${digitsStr}…` : '…';
+          el.readoutTol.textContent = 'typing';
+          el.readoutSub.textContent = parsed.partialBands.map(id => COLORS[id].name).join(' · ') + ' · …';
+        } else if (parsed.mode === 'empty') {
+          if (state.committed) {
+            renderHeroResistor(state.committed, 'Committed to Tray');
+          } else {
+            renderHeroResistor(computeResistorFromBands(['brown', 'black', 'orange', 'gold']), 'Ready — type bands above');
+          }
+        }
+      }
+
+      // =========================================================================
+      // 6. Commit (<Enter>) & Workbench Tray Management
+      // =========================================================================
+      function saveTray() {
+        localStorage.setItem('ohmkey_tray', JSON.stringify(state.tray));
+      }
+
+      function commitCurrent() {
+        const val = el.input.value.trim();
+        if (!val) {
+          // If input is empty, gently focus input
+          el.input.focus();
+          return;
+        }
+
+        const parsed = parseInput(val);
+        if (!parsed.candidates || parsed.candidates.length === 0) {
+          el.commandBox.classList.remove('shake');
+          void el.commandBox.offsetWidth;
+          el.commandBox.classList.add('shake');
+          return;
+        }
+
+        const chosen = parsed.candidates[state.altIndex % parsed.candidates.length];
+        state.committed = chosen;
+
+        // Add or increment matching item at top of tray (match by exact band sequence)
+        const sig = chosen.bands.join('-');
+        const existingIdx = state.tray.findIndex(item => item.bands.join('-') === sig);
+        if (existingIdx !== -1) {
+          const item = state.tray.splice(existingIdx, 1)[0];
+          item.qty = (item.qty || 1) + 1;
+          state.tray.unshift(item);
+        } else {
+          state.tray.unshift({
+            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            bands: chosen.bands,
+            ohms: chosen.ohms,
+            tolerance: chosen.tolerance,
+            tempco: chosen.tempco,
+            isJumper: !!chosen.isJumper,
+            shorthand: chosen.shorthand,
+            qty: 1
+          });
+        }
+
+        saveTray();
+        renderTray();
+
+        // Optional clipboard copy on Enter
+        if (state.autoCopy) {
+          copyText(formatOhms(chosen.ohms));
+          showToast(`Logged & copied ${formatOhms(chosen.ohms)}`);
+        }
+
+        // Pulse hero card, clear input for rapid next resistor entry!
+        el.heroCard.classList.remove('pulse-commit');
+        void el.heroCard.offsetWidth;
+        el.heroCard.classList.add('pulse-commit');
+
+        el.input.value = '';
+        state.altIndex = 0;
+        onInputChanged();
+        el.input.focus();
+      }
+
+      function renderTray() {
+        const totalQty = state.tray.reduce((sum, it) => sum + (it.qty || 1), 0);
+        el.trayCountBadge.textContent = String(totalQty);
+        el.exportCsvBtn.style.display = state.tray.length > 0 ? 'inline-flex' : 'none';
+        el.clearTrayBtn.style.display = state.tray.length > 0 ? 'inline-flex' : 'none';
+
+        el.trayList.innerHTML = '';
+
+        if (state.tray.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'tray-empty';
+          empty.innerHTML = `
+            <div class="tray-empty-title">No resistors logged yet</div>
+            <div class="tray-empty-desc">
+              Type a band shorthand like <code class="mono">blblrg</code> and press <kbd>↵ Enter</kbd> to decode, log, and clear for your next resistor.
+            </div>
+            <div class="example-chips">
+              <button type="button" class="btn btn-outline btn-xs mono" data-try="blblrg">blblrg</button>
+              <button type="button" class="btn btn-outline btn-xs mono" data-try="rrbrg">rrbrg</button>
+              <button type="button" class="btn btn-outline btn-xs mono" data-try="brbkorg">brbkorg</button>
+              <button type="button" class="btn btn-outline btn-xs mono" data-try="brbkbkbrbr">brbkbkbrbr</button>
+            </div>
+          `;
+          empty.querySelectorAll('[data-try]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              el.input.value = btn.getAttribute('data-try');
+              state.altIndex = 0;
+              onInputChanged();
+              el.input.focus();
+            });
+          });
+          el.trayList.appendChild(empty);
+          return;
+        }
+
+        state.tray.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'tray-item';
+
+          const miniSwatches = item.bands.map(id => {
+            const bg = id === 'gold'
+              ? 'linear-gradient(135deg,#fef08a,#ca8a04)'
+              : id === 'silver'
+              ? 'linear-gradient(135deg,#f8fafc,#64748b)'
+              : COLORS[id].hex;
+            return `<span class="mini-band" style="background:${bg}" title="${COLORS[id].name}"></span>`;
+          }).join('');
+
+          const tolLabel = item.isJumper ? 'Jumper' : `±${item.tolerance}%`;
+
+          row.innerHTML = `
+            <div class="tray-item-left">
+              <div class="tray-item-val-row">
+                <span class="tray-item-val mono">${formatOhms(item.ohms)}</span>
+                <span class="tray-item-tol mono">${tolLabel}</span>
+              </div>
+              <div class="tray-item-bands">
+                ${miniSwatches}
+                <span class="tray-item-code mono">${item.shorthand}</span>
+              </div>
+            </div>
+            <div class="tray-item-right">
+              <div class="qty-pill mono" title="Quantity">
+                <button type="button" class="qty-btn" data-act="dec" aria-label="Decrease quantity">−</button>
+                <span class="qty-num">${item.qty || 1}</span>
+                <button type="button" class="qty-btn" data-act="inc" aria-label="Increase quantity">+</button>
+              </div>
+              <button type="button" class="btn btn-ghost btn-icon btn-xs" data-act="copy" title="Copy value">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                </svg>
+              </button>
+            </div>
+          `;
+
+          row.addEventListener('click', (ev) => {
+            const actBtn = ev.target.closest('[data-act]');
+            if (actBtn) {
+              ev.stopPropagation();
+              const act = actBtn.getAttribute('data-act');
+              if (act === 'inc') {
+                item.qty = (item.qty || 1) + 1;
+                saveTray();
+                renderTray();
+              } else if (act === 'dec') {
+                if ((item.qty || 1) > 1) {
+                  item.qty -= 1;
+                } else {
+                  state.tray.splice(idx, 1);
+                }
+                saveTray();
+                renderTray();
+              } else if (act === 'copy') {
+                copyText(formatOhms(item.ohms));
+                showToast(`Copied ${formatOhms(item.ohms)}`);
+              }
+              return;
+            }
+
+            // Load item onto center stage
+            const loaded = computeResistorFromBands(item.bands);
+            if (loaded) {
+              state.committed = loaded;
+              el.input.value = '';
+              renderHeroResistor(loaded, 'Selected from Tray');
+              renderTokenBar({ mode: 'empty', candidates: [] });
+              el.input.focus();
+            }
+          });
+
+          el.trayList.appendChild(row);
+        });
+      }
+
+      // =========================================================================
+      // 7. Interactive Band Popover (Click any band on SVG or token chip to swap)
+      // =========================================================================
+      function openBandPopover(bandIdx, clientX, clientY) {
+        const res = state.activeDisplay;
+        if (!res || res.isJumper) return;
+        state.popoverBandIndex = bandIdx;
+
+        const n = res.bandCount;
+        const role = res.roles[bandIdx] || `Band ${bandIdx + 1}`;
+        el.popoverRoleLabel.textContent = role;
+        el.popoverGrid.innerHTML = '';
+
+        const isDigitPos = (n <= 4 && bandIdx < 2) || (n >= 5 && bandIdx < 3);
+        const isMultPos = (n <= 4 && bandIdx === 2) || (n >= 5 && bandIdx === 3);
+        const isTolPos = (n === 4 && bandIdx === 3) || (n >= 5 && bandIdx === 4);
+        const isTcPos = (n === 6 && bandIdx === 5);
+
+        for (const c of COLOR_LIST) {
+          const valid = (isDigitPos && c.digit !== null)
+            || (isMultPos && c.mult !== null)
+            || (isTolPos && c.tol !== null)
+            || (isTcPos && c.tempco !== null);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'popover-opt';
+          if (!valid) btn.disabled = true;
+
+          const dotBg = c.id === 'gold'
+            ? 'linear-gradient(135deg,#fef08a,#ca8a04)'
+            : c.id === 'silver'
+            ? 'linear-gradient(135deg,#f8fafc,#64748b)'
+            : c.hex;
+
+          btn.innerHTML = `
+            <span class="token-dot" style="background:${dotBg}"></span>
+            <span>${c.name}</span>
+          `;
+
+          if (valid) {
+            btn.addEventListener('click', () => {
+              const nextBands = [...res.bands];
+              nextBands[bandIdx] = c.id;
+              const updated = computeResistorFromBands(nextBands);
+              if (updated) {
+                if (el.input.value.trim()) {
+                  el.input.value = updated.shorthand;
+                  state.altIndex = 0;
+                  onInputChanged();
+                } else {
+                  state.committed = updated;
+                  renderHeroResistor(updated, 'Edited band');
+                }
+              }
+              closeBandPopover();
+              el.input.focus();
+            });
+          }
+
+          el.popoverGrid.appendChild(btn);
+        }
+
+        const x = Math.min(window.innerWidth - 236, Math.max(12, clientX - 110));
+        const y = Math.min(window.innerHeight - 280, Math.max(12, clientY + 12));
+        el.bandPopover.style.left = `${x}px`;
+        el.bandPopover.style.top = `${y}px`;
+        el.bandPopover.classList.add('open');
+      }
+
+      function closeBandPopover() {
+        el.bandPopover.classList.remove('open');
+        state.popoverBandIndex = null;
+      }
+
+      // =========================================================================
+      // 8. Clipboard & CSV Export
+      // =========================================================================
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+
+      function exportCsv() {
+        if (!state.tray.length) return;
+        const rows = [['ohms', 'formatted', 'tolerance_pct', 'bands', 'shorthand', 'quantity']];
+        for (const it of state.tray) {
+          rows.push([
+            String(it.ohms),
+            formatOhms(it.ohms),
+            it.isJumper ? '0' : String(it.tolerance),
+            it.bands.join('-'),
+            it.shorthand,
+            String(it.qty || 1)
+          ]);
+        }
+        const csv = rows.map(r => r.map(cell => `"${cell.replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'resistors-workbench.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported resistors-workbench.csv');
+      }
+
+      // =========================================================================
+      // 9. Event Listeners & Global Keyboard Routing
+      // =========================================================================
+      el.input.addEventListener('input', () => onInputChanged(false));
+
+      el.input.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          commitCurrent();
+        } else if (ev.key === 'Escape') {
+          ev.preventDefault();
+          el.input.value = '';
+          state.altIndex = 0;
+          closeBandPopover();
+          onInputChanged();
+        } else if (ev.key === 'Tab' && state.currentCandidates.length > 1) {
+          ev.preventDefault();
+          state.altIndex = (state.altIndex + (ev.shiftKey ? state.currentCandidates.length - 1 : 1)) % state.currentCandidates.length;
+          onInputChanged(true);
+        }
+      });
+
+      // Global typing focus: pressing any letter/digit anywhere immediately types into the input
+      document.addEventListener('keydown', (ev) => {
+        if (ev.target === el.input) return;
+        if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+        if (ev.key === 'Escape') {
+          closeBandPopover();
+          el.input.focus();
+          return;
+        }
+        if (/^[a-zA-Z0-9.]$/.test(ev.key)) {
+          closeBandPopover();
+          el.input.focus();
+        }
+      });
+
+      document.addEventListener('click', (ev) => {
+        if (!el.bandPopover.contains(ev.target)) {
+          closeBandPopover();
+        }
+      });
+
+      el.commitBtn.addEventListener('click', () => commitCurrent());
+
+      el.clearInputBtn.addEventListener('click', () => {
+        el.input.value = '';
+        state.altIndex = 0;
+        onInputChanged();
+        el.input.focus();
+      });
+
+      el.copyValueBtn.addEventListener('click', () => {
+        if (!state.activeDisplay) return;
+        const txt = `${formatOhms(state.activeDisplay.ohms)}${state.activeDisplay.isJumper ? '' : ' ±' + state.activeDisplay.tolerance + '%'}`;
+        copyText(txt);
+        showToast(`Copied ${txt}`);
+        el.input.focus();
+      });
+
+      el.reverseBandToggle.addEventListener('click', () => {
+        state.reverseBands = state.reverseBands === 4 ? 5 : 4;
+        state.altIndex = 0;
+        onInputChanged();
+        el.input.focus();
+      });
+
+      el.blModeBtn.addEventListener('click', () => {
+        state.blMode = state.blMode === 'blue' ? 'black' : 'blue';
+        localStorage.setItem('ohmkey_bl_mode', state.blMode);
+        applyTopControls();
+        onInputChanged();
+        showToast(state.blMode === 'blue' ? '"bl" set to Blue (bk = Black)' : '"bl" set to Black (bu = Blue)');
+        el.input.focus();
+      });
+
+      el.autoCopyBtn.addEventListener('click', () => {
+        state.autoCopy = !state.autoCopy;
+        localStorage.setItem('ohmkey_autocopy', state.autoCopy ? '1' : '0');
+        applyTopControls();
+        el.input.focus();
+      });
+
+      el.themeBtn.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        el.input.focus();
+      });
+
+      el.exportCsvBtn.addEventListener('click', exportCsv);
+
+      el.clearTrayBtn.addEventListener('click', () => {
+        state.tray = [];
+        saveTray();
+        renderTray();
+        showToast('Workbench tray cleared');
+        el.input.focus();
+      });
+
+      // Initialize
+      applyTheme();
+      applyTopControls();
+      renderTray();
+      onInputChanged();
+      el.input.focus();
+    })();
+  </script>
+</body>
+</html>
